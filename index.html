@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vida Mia</title>
+  <style>
+    /* ==========================================
+       VARIABLES Y PALETA DE COLORES
+       ========================================== */
+    :root {
+      --azul-oscuro: #1A2A3A;
+      --azul-medio: #3A6073;
+      --azul-claro: #A8C0ED;
+      --azul-pastel: #D8E5F8;
+      --verde-pastel: #D4EAC8;
+      --fondo-tarjeta: #F4F8FB;
+      --texto-principal: #1F2937;
+      --texto-suave: #4B5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--azul-pastel);
+      color: var(--texto-principal);
+      line-height: 1.6;
+      padding-top: 70px; /* Espacio para el menú fijo */
+    }
+
+    /* ==========================================
+       NAVEGACIÓN / MENÚ
+       ========================================== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: var(--azul-oscuro);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+
+    nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .logo {
+      color: var(--azul-pastel);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 1.5rem;
+    }
+
+    .nav-links a {
+      color: var(--azul-claro);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--verde-pastel);
+    }
+
+    /* Menú Hamburguesa para Móviles */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 5px;
+    }
+
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background-color: var(--azul-pastel);
+      border-radius: 2px;
+    }
+
+    /* ==========================================
+       SECCIONES GENERALES
+       ========================================== */
+    section {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    h2 {
+      color: var(--azul-oscuro);
+      margin-bottom: 1.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    h2::after {
+      content: '';
+      display: block;
+      width: 50px;
+      height: 3px;
+      background-color: var(--verde-pastel);
+      margin: 8px auto 0;
+      border-radius: 2px;
+    }
+
+    /* ==========================================
+       SECCIÓN: DESCRIPCIÓN
+       ========================================== */
+    #inicio {
+      background-color: var(--fondo-tarjeta);
+      border-left: 6px solid var(--azul-medio);
+      text-align: center;
+    }
+
+    .descripcion-texto {
+      font-size: 1.1rem;
+      color: var(--texto-suave);
+    }
+
+    /* ==========================================
+       SECCIÓN: POEMAS (ACORDEÓN)
+       ========================================== */
+    .poema-item {
+      margin-bottom: 1rem;
+      border: 1px solid var(--azul-claro);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .poema-titulo {
+      width: 100%;
+      padding: 1rem;
+      background-color: var(--azul-pastel);
+      color: var(--azul-oscuro);
+      text-align: left;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.3s;
+    }
+
+    .poema-titulo:hover {
+      background-color: var(--verde-pastel);
+    }
+
+    .poema-contenido {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out, padding 0.4s ease;
+      background-color: white;
+      padding: 0 1rem;
+      white-space: pre-line; /* Preserva los saltos de línea de los poemas */
+      color: var(--texto-suave);
+      font-style: italic;
+    }
+
+    .poema-item.activo .poema-contenido {
+      padding: 1rem;
+      max-height: 500px; /* Ajustar según la longitud de los poemas */
+    }
+
+    .poema-item.activo .icono {
+      transform: rotate(180deg);
+    }
+
+    .icono {
+      transition: transform 0.3s;
+    }
+
+    /* ==========================================
+       SECCIÓN: GALERÍA DE FOTOS
+       ========================================== */
+    .galeria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .foto-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1; /* Garantiza que las fotos sean perfectamente cuadradas */
+      border-radius: 20px; /* Puntas redondeadas */
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .foto-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .foto-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .foto-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(26, 42, 58, 0.85); /* Azul oscuro transparente */
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Clase que activa el texto al presionar/hacer clic */
+    .foto-card.activa .foto-overlay {
+      opacity: 1;
+    }
+
+    .foto-texto {
+      font-size: 1rem;
+      background-color: var(--verde-pastel);
+      color: var(--azul-oscuro);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    /* ==========================================
+       SECCIÓN: CANCIONES
+       ========================================== */
+    .canciones-lista {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .cancion-card {
+      background-color: var(--fondo-tarjeta);
+      border: 1px solid var(--azul-claro);
+      border-left: 4px solid var(--verde-pastel);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .cancion-titulo {
+      font-weight: bold;
+      color: var(--azul-oscuro);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cancion-fragmento {
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+      font-style: italic;
+      background-color: rgba(255, 255, 255, 0.7);
+      padding: 0.5rem;
+      border-radius: 4px;
+      white-space: pre-line;
+    }
+
+    /* ==========================================
+       ADAPTACIÓN MÓVIL
+       ========================================== */
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background-color: var(--azul-oscuro);
+        flex-direction: column;
+        padding: 1rem 0;
+        text-align: center;
+      }
+
+      .nav-links.active {
+        display: flex;
+      }
+
+      section {
+        margin: 1rem;
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN -->
+  <header>
+    <nav>
+      <div class="logo">Para ti</div>
+      <div class="menu-toggle" id="mobile-menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#poemas">Poemas</a></li>
+        <li><a href="#galeria">Tu y Yo</a></li>
+        <li><a href="#canciones">Canciones</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SECCIÓN 1: DESCRIPCIÓN -->
+    <section id="inicio">
+      <h2>Bienvenida a tu pagina</h2>
+      <p class="descripcion-texto">
+        Hola mi vida, quizás para ti, mi manera de expresar cariño sea un poco rara (y ñoña), pero a falta de imaginación para pedirte oficialmente si puedo ser tu novia, tuve la, no tan maravillosa idea de hacerte una pagina, en esta encontraras poemas y canciones que me recuerdan a ti (o mas bien te dedico), adicional a esto, una pequeña galeria de fotos nuestras. Espero este "obsequio" sea de tu agrado. PD. Te amo.
+      </p>
+    </section>
+
+    <!-- SECCIÓN 2: POEMAS -->
+    <section id="poemas">
+      <h2>Poemas</h2>
+      <div id="contenedor-poemas">
+        <!-- Generado dinámicamente con JS -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: GALERÍA DE FOTOS -->
+    <section id="galeria">
+      <h2>Galería de Fotos</h2>
+      <div class="galeria-grid" id="contenedor-galeria">
+        <!-- Generado dinámicamente con JS -->
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: CANCIONES -->
+    <section id="canciones">
+      <h2>Canciones</h2>
+      <div class="canciones-lista" id="contenedor-canciones">
+        <!-- Generado dinámicamente con JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       JAVASCRIPT
+       ========================================== -->
+  <script>
+    // ----------------------------------------------------
+    // 1. DATOS
+    // ----------------------------------------------------
+    
+    // Lista de 7 poemas
+    const poemasData = [
+      { titulo: "1. El Te Amo", texto: "Quiero decirte tantas cosas que no sé por donde empezar. \n Te amo con la violencia de un silencio que grita" },
+      { titulo: "2. El Testigo", texto: "Yo no te pido nada \n yo no te acepto nada. \n Alcanza con que \nestes en el mundo \n con que sepas que \n estoy en el mundo\n con que seas \n me seas\n testigo juez y dios. \n Si no \n para qué todo." },
+      { titulo: "3. Fragmento De Carta", texto: "Siempre tengo la necesidad de hablar contigo.\n  Incluso cuando no tengo nada de qué hablar, \ncontigo parece que sigo adelante y lo invento.\n Lo invento para ti. \n  Porque parece que nunca me quedo sin ternura por ti \ny porque necesito sentirte cerca.\n Disculpe la mala escritura y \n disculpe el desbordamiento emocional. \nLo que quiero decir, tal vez, es que, \n de alguna manera, nunca estoy vacio de ti; \n ni por un momento, ni un instante, \n ni un solo segunto" },
+      { titulo: "4. Viceversa", texto: "Tengo miedo de verte\n necesidad de verte \nesperanza de verte\n desazones de verte \ntengo ganas de hallarte \npreocupación de hallarte \ncertidumbre de hallarte \n pobres dudas de hallarte \ntengo urgencia de oírte \nalegría de oírte\n buena suerte de oírte \ny temores de oírte\n o sea, resumiendo\n estoy jodido \ny radiante \nquizá más lo primero\n que lo segundo\n y también viceversa." },
+      { titulo: "5. Te Amo", texto: " Te amo con un cuerpo que no piensa, \ncon un corazón que no razona, \ncon una cabeza que no coordina. \n \nTe amo, \nincomprensiblemente,\n sin preguntarme por qué te amo, \nsin importarme por qué te amo, \nsin cuestionarme por qué te amo." },
+      { titulo: "6. ¿Qué Es Poesía?", texto: "¿Qué es poesía?\n Dices mientras clavas \n En mi pupila tu pupila azul \n¿Qué es poesía? \n¿Y me lo preguntas? \nPoesía... eres tú." },
+      { titulo: "7. Te amo tan bonito que me asusta...", texto: "Te amo tan bonito que me asusta,\n como asusta la grandeza, la belleza,\n y aquello que de alguna manera \ncambia tu vida para siempre. Así." }
+    ];
+
+    // Lista de 6 imágenes
+    const fotosData = [
+      { url: "./WhatsApp Image 2026-07-24 at 00.00.12 (1).jpeg", texto: "¿Puedo ser" },
+      { url: "WhatsApp Image 2026-07-24 at 00.01.44.jpeg", texto: "tu novia?" },
+      { url: "WhatsApp Image 2026-07-24 at 00.00.12 (2).jpeg", texto: "Y" },
+      { url: "WhatsApp Image 2026-07-24 at 00.00.12 (3).jpeg", texto: " ¿Ser quien" },
+      { url: "WhatsApp Image 2026-07-24 at 00.00.12.jpeg", texto: "te acompañe" },
+      { url: "WhatsApp Image 2026-07-24 at 00.20.50.jpeg", texto: "en la vida?" }
+    ];
+
+    // Datos de las 5 canciones
+    const cancionesData = [
+      {
+        numero: 1,
+        titulo: "Cancion de amor",
+        fragmento: `"¿Qué pasa si me creo que todo va a estar bien?\nY que te voy a hacer una casa en el aire\nCon mil ventanas y sin un solo desaire\nSin excusarme, sin excusarte"`
+      },
+      {
+        numero: 2,
+        titulo: "Viento",
+        fragmento: `"Embrújame\nVolvámonos eternos"`
+      },
+      {
+        numero: 3,
+        titulo: "Como Tú",
+        fragmento: `"Y a mi me gustan como tú\nRebeldes y obstinadas\nCon ese glamour celestial\nDe nubes en los pies\nMisteriosas como el mar"`
+      },
+      {
+        numero: 4,
+        titulo: "Quizás, Porque",
+        fragmento: `"Quizás porque soy un mal negociante\nNo pido nada a cambio de darte\nLo poco que tengo, mi vida y mis sueños"`
+      },
+      {
+        numero: 5,
+        titulo: "Pruebame a ti",
+        fragmento: `"Yo sé que tienes en la boquita\nAquello que mi alma necesita\nPalabras dulces para sumergir\nAmor sincero para derretir"`
+      }
+    ];
+
+
+    // Cargar Poemas
+    const contenedorPoemas = document.getElementById('contenedor-poemas');
+    poemasData.forEach(poema => {
+      const item = document.createElement('div');
+      item.className = 'poema-item';
+      item.innerHTML = `
+        <button class="poema-titulo">
+          <span>${poema.titulo}</span>
+          <span class="icono">▼</span>
+        </button>
+        <div class="poema-contenido">
+          <p>${poema.texto}</p>
+        </div>
+      `;
+      contenedorPoemas.appendChild(item);
+    });
+
+    // Cargar Galería de Fotos
+    const contenedorGaleria = document.getElementById('contenedor-galeria');
+    fotosData.forEach(foto => {
+      const card = document.createElement('div');
+      card.className = 'foto-card';
+      card.innerHTML = `
+        <img src="${foto.url}" alt="Foto de la galería">
+        <div class="foto-overlay">
+          <span class="foto-texto">${foto.texto}</span>
+        </div>
+      `;
+      contenedorGaleria.appendChild(card);
+    });
+
+    // Cargar Canciones
+    const contenedorCanciones = document.getElementById('contenedor-canciones');
+    cancionesData.forEach(cancion => {
+      const card = document.createElement('div');
+      card.className = 'cancion-card';
+      card.innerHTML = `
+        <div class="cancion-titulo">🎵 ${cancion.numero}. ${cancion.titulo}</div>
+        <div class="cancion-fragmento">${cancion.fragmento}</div>
+      `;
+      contenedorCanciones.appendChild(card);
+    });
+
+    // ----------------------------------------------------
+    // 3. INTERACTIVIDAD
+    // ----------------------------------------------------
+
+    // Menú Hamburguesa para Móvil
+    const mobileMenu = document.getElementById('mobile-menu');
+    const navLinks = document.getElementById('nav-links');
+
+    mobileMenu.addEventListener('click', () => {
+      navLinks.classList.toggle('active');
+    });
+
+    // Cerrar menú al hacer clic en un enlace (Móvil)
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+      });
+    });
+
+    // Acordeón para los Poemas (Desplegar al dar clic)
+    document.querySelectorAll('.poema-titulo').forEach(boton => {
+      boton.addEventListener('click', () => {
+        const itemActual = boton.parentElement;
+        
+        document.querySelectorAll('.poema-item').forEach(item => {
+          if (item !== itemActual) item.classList.remove('activo');
+        });
+
+        itemActual.classList.toggle('activo');
+      });
+    });
+
+    // Mostrar/ocultar texto sobre la foto al presionar/hacer clic
+    document.querySelectorAll('.foto-card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('activa');
+      });
+    });
+  </script>
+</body>
+</html>
